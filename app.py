@@ -319,8 +319,13 @@ with tab2:
                 st.error("Ollama service is offline. Please start Ollama before generating.")
             else:
                 with st.spinner("Generating questions strictly from textbook passage..."):
+                    # Truncate passage if excessively long to avoid long processing
+                    passage_for_quiz = st.session_state['textbook_passage']
+                    if len(passage_for_quiz) > 3500:
+                        st.warning("Passage is long; truncating to 3500 characters for quiz generation.")
+                        passage_for_quiz = passage_for_quiz[:3500]
                     worksheet = st.session_state['llm_service'].generate_quiz(
-                        st.session_state['textbook_passage'],
+                        passage_for_quiz,
                         selected_model
                     )
                     st.session_state['worksheet'] = worksheet

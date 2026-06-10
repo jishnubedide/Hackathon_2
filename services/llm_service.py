@@ -12,7 +12,8 @@ logger = logging.getLogger(__name__)
 class LLMService:
     def __init__(self, base_url: str = "http://localhost:11434"):
         self.base_url = base_url
-        self.client = ollama.Client(host=base_url)
+        # Initialize Ollama client with a reasonable timeout (e.g., 120 seconds) to avoid hanging on long requests.
+        self.client = ollama.Client(host=base_url, timeout=120)
 
     def check_ollama_status(self) -> bool:
         """
@@ -32,7 +33,8 @@ class LLMService:
         """
         try:
             models_response = self.client.list()
-            return [model['name'] for model in models_response.get('models', [])]
+            # Extract model name safely, supporting possible key variations.
+            return [model.get('name') or model.get('model') for model in models_response.get('models', []) if model]
         except Exception as e:
             logger.error(f"Error fetching models: {e}")
             return ["llama3", "phi3"]
@@ -129,9 +131,11 @@ class LLMService:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_content}
                 ],
-                options={"temperature": 0.2},
+                options={"temperature": 0.2, "max_tokens": 500},
                 format="json"
             )
+            if not response or not response.get("message") or not response["message"].get("content"):
+                raise ValueError("Empty response from LLM")
             data = json.loads(response["message"]["content"])
             questions_list = []
             for item in data.get("questions", []):
