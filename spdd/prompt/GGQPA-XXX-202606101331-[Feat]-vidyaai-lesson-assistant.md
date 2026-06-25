@@ -82,7 +82,7 @@ TextbookPassage "1" -- "N" ConceptNode : maps
 
 3. **Audio Synthesis Pipeline**:
    - Integrate `gTTS` (Google Text-to-Speech) for high-quality English (en) and Hindi (hi) synthesis, writing files locally.
-   - Maintain cached audio files in a local `.temp_audio/` directory based on md5 text and language hashes to prevent redundant synthesis API calls.
+   - Maintain cached audio files in a local `.temp_audio/` directory based on SHA-256 text and language hashes to prevent redundant synthesis API calls.
 
 4. **Document and Image Parsing**:
    - Extract text content from `.txt` and `.pdf` files natively using Python libraries like `pypdf`.
@@ -178,7 +178,7 @@ TextbookPassage "1" -- "N" ConceptNode : maps
 1. **Responsibility**: Manage audio generation and cache MP3 outputs.
 2. **Methods**:
    - `synthesize_audio(text: str, language: str) -> str`:
-     - Generates an md5 hash of the text + language combination. Maps English to `en` and Hindi to `hi`.
+     - Generates a SHA-256 hash of the text + language combination. Maps English to `en` and Hindi to `hi`.
      - Checks if `.temp_audio/{hash}.mp3` exists. If not, runs `gTTS(text=text, lang=language)` and saves the result to the cache directory.
      - Returns the absolute file path of the MP3 file.
    - `clear_cache()`: Empties the cache directory.

@@ -21,9 +21,9 @@ class TTSService:
         # Map display language names to gTTS language codes
         lang_code = "hi" if language.lower() == "hindi" else "en"
 
-        # Generate a unique MD5 hash based on text and language code
+        # Generate a unique SHA-256 hash based on text and language code
         payload = f"{text.strip()}_{lang_code}".encode("utf-8")
-        file_hash = hashlib.md5(payload).hexdigest()
+        file_hash = hashlib.sha256(payload).hexdigest()
         output_filename = f"{file_hash}.mp3"
         output_path = os.path.join(self.cache_dir, output_filename)
 
