@@ -1,0 +1,50 @@
+image: python:3.10-slim
+
+stages:
+  - lint
+  - security
+  - test
+
+# Cache pip packages and virtual environment to speed up subsequent pipeline runs
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cache/pip
+    - .venv/
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+before_script:
+  # Install system dependencies if required (e.g. for build processes)
+  - apt-get update && apt-get install -y --no-install-recommends nodejs npm && rm -rf /var/lib/apt/lists/*
+  # Setup virtual environment
+  - python -m venv .venv
+  - source .venv/bin/activate
+  # Upgrade pip and install package requirements + dev tools
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - pip install flake8 bandit pyright
+
+# 1. Linting Stage: Style check with flake8 and static type checking with pyright
+lint:
+  stage: lint
+  script:
+    - echo "Running style checking with flake8..."
+    - flake8 app.py models.py services/ --max-line-length=120 --exclude=.venv
+    - echo "Running type checking with pyright..."
+    - pyright app.py models.py services/
+
+# 2. Security Stage: AST-based vulnerability analysis with bandit
+security_scan:
+  stage: security
+  script:
+    - echo "Running security scan with bandit..."
+    - bandit -r app.py models.py services/ -s B101,B113
+
+# 3. Test Stage: Verify python files compilation correctness
+compilation_test:
+  stage: test
+  script:
+    - echo "Verifying Python files compile successfully..."
+    - python -m py_compile app.py models.py services/*.py

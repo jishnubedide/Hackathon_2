@@ -3,6 +3,7 @@ import os
 import shutil
 from gtts import gTTS
 
+
 class TTSService:
     def __init__(self, cache_dir: str = ".temp_audio"):
         self.cache_dir = os.path.abspath(cache_dir)
@@ -18,7 +19,7 @@ class TTSService:
             raise ValueError("Text content cannot be empty.")
 
         # Map display language names to gTTS language codes
-        lang_code = "te" if language.lower() == "telugu" else "en"
+        lang_code = "hi" if language.lower() == "hindi" else "en"
 
         # Generate a unique MD5 hash based on text and language code
         payload = f"{text.strip()}_{lang_code}".encode("utf-8")
@@ -37,9 +38,7 @@ class TTSService:
         return output_path
 
     def clear_cache(self):
-        """
-        Clears all cached MP3 files in the temporary directory.
-        """
+        """Clears all cached MP3 files in the temporary directory."""
         if os.path.exists(self.cache_dir):
             shutil.rmtree(self.cache_dir)
             os.makedirs(self.cache_dir, exist_ok=True)

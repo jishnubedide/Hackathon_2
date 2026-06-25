@@ -4,3 +4,5 @@ gTTS>=2.5.1
 pypdf>=4.2.0
 pillow>=10.3.0
 pytesseract>=0.3.10
+firebase-admin>=6.2.0
+google-generativeai>=0.8.6
