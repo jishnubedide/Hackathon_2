@@ -16,8 +16,6 @@ variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
 before_script:
-  # Install system dependencies if required (e.g. for build processes)
-  - apt-get update && apt-get install -y --no-install-recommends nodejs npm && rm -rf /var/lib/apt/lists/*
   # Setup virtual environment
   - python -m venv .venv
   - source .venv/bin/activate
