@@ -14,7 +14,7 @@ cache:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-  PYRIGHT_PYTHON_GLOBAL_NODE: "true"
+  PYRIGHT_PYTHON_FORCE_VERSION: "system"
 
 before_script:
   # Install runtime dependencies for Node and pyright (using system node to prevent broken nodeenv runtime)
