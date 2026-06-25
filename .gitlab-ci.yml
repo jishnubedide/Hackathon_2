@@ -14,10 +14,11 @@ cache:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYRIGHT_PYTHON_GLOBAL_NODE: "true"
 
 before_script:
-  # Install runtime dependency for Node (required by pyright)
-  - apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
+  # Install runtime dependencies for Node and pyright (using system node to prevent broken nodeenv runtime)
+  - apt-get update && apt-get install -y --no-install-recommends libatomic1 nodejs npm && rm -rf /var/lib/apt/lists/*
   # Setup virtual environment
   - python -m venv .venv
   - source .venv/bin/activate
