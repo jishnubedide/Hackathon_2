@@ -32,7 +32,7 @@ class LLMService:
         self.google_model_name = google_model_name or "gemini-2.0-flash"
         self._genai_client = None
         if self.use_google:
-            if not _genai_available:
+            if not _genai_available or genai_client is None:
                 logger.error("Google Gemini requested but google-genai package is not installed. Run: pip install google-genai")
                 self.use_google = False
             else:
@@ -47,7 +47,7 @@ class LLMService:
 
     def _google_chat(self, system_prompt: str, user_content: str, temperature: float = 0.3) -> str:
         """Helper to invoke Google Gemini via the new google-genai SDK."""
-        if not _genai_available or self._genai_client is None:
+        if not _genai_available or self._genai_client is None or genai_types is None:
             raise RuntimeError("google-genai is not available. Run: pip install google-genai")
 
         # Try primary model then fallbacks
@@ -69,7 +69,7 @@ class LLMService:
                 )
                 if model_name != self.google_model_name:
                     logger.info(f"Using fallback Gemini model: {model_name}")
-                return response.text
+                return response.text or ""
             except Exception as e:
                 err_str = str(e)
                 if "404" in err_str or "not found" in err_str.lower():
