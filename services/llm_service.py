@@ -21,7 +21,11 @@ logger = logging.getLogger(__name__)
 
 
 class LLMService:
-    def __init__(self, base_url: str = "http://localhost:11434", google_api_key: Optional[str] = None, google_model_name: Optional[str] = None) -> None:
+    def __init__(
+            self,
+            base_url: str = "http://localhost:11434",
+            google_api_key: Optional[str] = None,
+            google_model_name: Optional[str] = None) -> None:
         self.base_url = base_url
         # Initialize Ollama client with a generous timeout (e.g., 300 seconds) to avoid hanging on long local requests.
         self.client = ollama.Client(host=base_url, timeout=300)
@@ -122,8 +126,7 @@ class LLMService:
             "Deliver two simplified outputs:\n"
             "1. Plain English (Level‑appropriate): Simplify complex sentences, remove academic jargon, and keep it clear for students.\n"
             "2. Janaranjaka Hindi (Colloquial Hindi): Translate or convert the textbook passage into conversational, easy‑to‑understand Hindi spoken in daily life (like in a rural or suburban Indian village). Avoid formal, academic Sanskritized words. Instead, use simple, common words that kids can relate to easily.\n"
-            "Respond ONLY with a JSON object matching this schema: {\"plain_english\": ..., \"colloquial_hindi\": ...}. No extra text."
-        )
+            "Respond ONLY with a JSON object matching this schema: {\"plain_english\": ..., \"colloquial_hindi\": ...}. No extra text.")
         user_content = f"Passage to simplify:\n{text}"
         # Attempt Google Gemini first
         if self.use_google:
@@ -304,7 +307,8 @@ class LLMService:
                 logger.error(f"Error parsing flashcards JSON: {e}")
 
         if not flashcards:
-            flashcards.append(Flashcard(term="No flashcards generated", definition="Try generating again or check your LLM connection."))
+            flashcards.append(Flashcard(term="No flashcards generated",
+                                        definition="Try generating again or check your LLM connection."))
 
         self._flashcard_cache[cache_key] = flashcards
         return flashcards

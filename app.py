@@ -1,3 +1,8 @@
+from services.parser_service import ParserService
+from services.tts_service import TTSService
+from services.llm_service import LLMService
+from services.firebase_service import FirebaseService
+from models import TextbookPassage, SimplificationResult, AssessmentWorksheet
 import os
 import datetime
 import streamlit as st
@@ -11,14 +16,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-from models import TextbookPassage, SimplificationResult, AssessmentWorksheet
-from services.firebase_service import FirebaseService
-from services.llm_service import LLMService
-from services.tts_service import TTSService
-from services.parser_service import ParserService
 
 # Initialize Services
-if 'llm_service' not in st.session_state or not all(hasattr(st.session_state['llm_service'], method) for method in ['load_user_progress', 'extract_simple_concept_pairs', 'record_quiz_response', 'get_topic_stats']):
+if 'llm_service' not in st.session_state or not all(
+    hasattr(
+        st.session_state['llm_service'],
+        method) for method in [
+            'load_user_progress',
+            'extract_simple_concept_pairs',
+            'record_quiz_response',
+        'get_topic_stats']):
     st.session_state['llm_service'] = LLMService()
 if 'tts_service' not in st.session_state:
     st.session_state['tts_service'] = TTSService()
@@ -84,7 +91,7 @@ st.markdown("""
         font-weight: 700;
         margin-bottom: 0.5rem;
     }
-    
+
     .subtitle {
         font-size: 1.15rem;
         color: #94a3b8;
@@ -166,7 +173,10 @@ st.sidebar.markdown("<h2 style='text-align: center; color: #818cf8;'>⚙️ Sett
 backend_choice = st.sidebar.radio("LLM Backend", ["Ollama (local)", "Google Gemini"], index=0)
 if backend_choice == "Google Gemini":
     google_api_key = st.sidebar.text_input("Google API Key", type="password")
-    google_model_name = st.sidebar.text_input("Gemini Model Name", value="gemini-2.0-flash", help="Valid names: gemini-2.0-flash, gemini-1.5-flash-latest, gemini-1.5-pro-latest")
+    google_model_name = st.sidebar.text_input(
+        "Gemini Model Name",
+        value="gemini-2.0-flash",
+        help="Valid names: gemini-2.0-flash, gemini-1.5-flash-latest, gemini-1.5-pro-latest")
     if google_api_key:
         # Initialize LLMService with Google Gemini and custom model name
         st.session_state['llm_service'] = LLMService(google_api_key=google_api_key, google_model_name=google_model_name)
@@ -198,7 +208,8 @@ else:
         selected_model = st.sidebar.selectbox("Local Language Model", available_models, index=0)
     else:
         st.sidebar.markdown('<div class="status-badge status-offline">● Ollama Offline</div>', unsafe_allow_html=True)
-        st.sidebar.warning("Could not reach local Ollama. Please launch Ollama app on your Mac and pull a model (e.g. `llama3` or `phi3`).")
+        st.sidebar.warning(
+            "Could not reach local Ollama. Please launch Ollama app on your Mac and pull a model (e.g. `llama3` or `phi3`).")
         selected_model = st.sidebar.selectbox("Local Language Model", ["llama3", "phi3"], index=0)
 
 # Sidebar utilities
@@ -212,7 +223,9 @@ if st.sidebar.button("Clear Synthesized Speech Cache"):
 
 # ----------------- HEADER SECTION -----------------
 st.markdown("<h1 class='title-gradient'>VidyaAI</h1>", unsafe_allow_html=True)
-st.markdown("<p class='subtitle'>Bilingual Localized Lesson Assistant for Government School Teachers</p>", unsafe_allow_html=True)
+st.markdown(
+    "<p class='subtitle'>Bilingual Localized Lesson Assistant for Government School Teachers</p>",
+    unsafe_allow_html=True)
 
 # Connection Setup Check Overlay
 if not is_online:
@@ -242,9 +255,9 @@ selected_section = st.selectbox(
 # ----- SECTION: LESSON SIMPLIFIER & TTS -----
 if selected_section == "📖 Lesson Simplifier \u0026 TTS":
     st.markdown("### 1. Upload or Paste Textbook Content")
-    
+
     col_input, col_file = st.columns([2, 1])
-    
+
     with col_input:
         text_input = st.text_area(
             "Paste chapter text or paragraph here (up to 15,000 characters):",
@@ -270,8 +283,12 @@ if selected_section == "📖 Lesson Simplifier \u0026 TTS":
         st.markdown("**Or upload a lesson file:**")
         uploaded_file = st.file_uploader(
             "Upload .txt, .pdf, or image (Max file size: 200MB. Note: The parsed text should be within the 15,000 character limit for optimal LLM generation)",
-            type=["txt", "pdf", "jpg", "jpeg", "png"]
-        )
+            type=[
+                "txt",
+                "pdf",
+                "jpg",
+                "jpeg",
+                "png"])
         if uploaded_file is not None:
             try:
                 with st.spinner("Parsing uploaded file..."):
@@ -286,7 +303,8 @@ if selected_section == "📖 Lesson Simplifier \u0026 TTS":
     if st.session_state['textbook_passage'].strip():
         # Character warning safeguard
         if len(st.session_state['textbook_passage']) > 15000:
-            st.warning("⚠️ Warning: Uploaded passage exceeds 15,000 characters. Local inference might be slower. We recommend splitting it into smaller parts.")
+            st.warning(
+                "⚠️ Warning: Uploaded passage exceeds 15,000 characters. Local inference might be slower. We recommend splitting it into smaller parts.")
 
         trigger_simplify = st.button("✨ Simplify & Translate Lesson", type="primary")
 
@@ -307,12 +325,12 @@ if selected_section == "📖 Lesson Simplifier \u0026 TTS":
 
         if st.session_state['simplification_result'] is not None:
             res = st.session_state['simplification_result']
-            
+
             st.markdown("---")
             st.markdown("### 2. Simplified Resource Output")
-            
+
             col_en, col_hi = st.columns(2)
-            
+
             with col_en:
                 st.markdown(
                     f"""
@@ -323,7 +341,7 @@ if selected_section == "📖 Lesson Simplifier \u0026 TTS":
                     """,
                     unsafe_allow_html=True
                 )
-                
+
                 # Audio narration English
                 # Start TTS button (generates and caches audio)
                 if st.button("▶️ Start TTS (English)"):
@@ -354,7 +372,7 @@ if selected_section == "📖 Lesson Simplifier \u0026 TTS":
                     """,
                     unsafe_allow_html=True
                 )
-                
+
                 # Start TTS button (generates and caches audio)
                 if st.button("▶️ Start TTS (Hindi)"):
                     if not st.session_state.get('hindi_audio'):
@@ -405,10 +423,10 @@ elif selected_section == "📝 Auto-Quiz Generator":
 
         if st.session_state['worksheet'] is not None:
             sheet = st.session_state['worksheet']
-            
+
             st.markdown("---")
             st.markdown("### Interactive Worksheet Preview")
-            
+
             # Show preview
             for idx, q in enumerate(sheet.questions, 1):
                 with st.container():
@@ -421,7 +439,7 @@ elif selected_section == "📝 Auto-Quiz Generator":
                         """,
                         unsafe_allow_html=True
                     )
-                    
+
                     if q.question_type == "MCQ":
                         selected_opt = st.radio(
                             f"Select answer for Q{idx}:",
@@ -434,7 +452,9 @@ elif selected_section == "📝 Auto-Quiz Generator":
                             if is_correct:
                                 st.success(f"✅ Correct! Answer: {q.correct_answer}")
                             else:
-                                st.error(f"❌ Incorrect. Your answer: {selected_opt} | Correct Answer: {q.correct_answer}")
+                                st.error(
+                                    f"❌ Incorrect. Your answer: {selected_opt} | Correct Answer: {
+                                        q.correct_answer}")
                     elif q.question_type == "True/False":
                         selected_tf = st.radio(
                             f"Select True or False for Q{idx}:",
@@ -447,7 +467,9 @@ elif selected_section == "📝 Auto-Quiz Generator":
                             if is_correct:
                                 st.success(f"✅ Correct! Answer: {q.correct_answer}")
                             else:
-                                st.error(f"❌ Incorrect. Your answer: {selected_tf} | Correct Answer: {q.correct_answer}")
+                                st.error(
+                                    f"❌ Incorrect. Your answer: {selected_tf} | Correct Answer: {
+                                        q.correct_answer}")
                     else:  # Fill-in-the-blank
                         ans_input = st.text_input(
                             f"Your answer for Q{idx}:",
@@ -460,7 +482,7 @@ elif selected_section == "📝 Auto-Quiz Generator":
                                 st.success(f"✅ Correct! Answer: {q.correct_answer}")
                             else:
                                 st.error(f"❌ Incorrect. Your answer: {ans_input} | Correct Answer: {q.correct_answer}")
-                    
+
                     st.markdown("<br/>", unsafe_allow_html=True)
 
             if not st.session_state['quiz_submitted']:
@@ -485,7 +507,8 @@ elif selected_section == "📝 Auto-Quiz Generator":
                         st.session_state['current_card_index'],
                         st.session_state['llm_service'].get_topic_stats()
                     )
-                    st.success(f"🎉 Quiz graded! Score: {total_correct}/{len(sheet.questions)} ({int(total_correct/len(sheet.questions)*100)}%)")
+                    st.success(
+                        f"🎉 Quiz graded! Score: {total_correct}/{len(sheet.questions)} ({int(total_correct / len(sheet.questions) * 100)}%)")
                     st.rerun()
             else:
                 if st.button("🔄 Reset Quiz & Retake"):
@@ -495,9 +518,9 @@ elif selected_section == "📝 Auto-Quiz Generator":
             # Export options
             st.markdown("### Export options")
             markdown_content = sheet.to_markdown()
-            
+
             col_export_md, col_export_txt = st.columns(2)
-            
+
             with col_export_md:
                 st.download_button(
                     label="💾 Download as Markdown (.md)",
@@ -505,7 +528,7 @@ elif selected_section == "📝 Auto-Quiz Generator":
                     file_name="vidyaai_assessment.md",
                     mime="text/markdown"
                 )
-            
+
             with col_export_txt:
                 st.download_button(
                     label="📄 Download as Plain Text (.txt)",
@@ -559,7 +582,10 @@ elif selected_section == "🗣️ Feedback":
     with st.form("feedback_form"):
         user_name = st.text_input("Name (optional)")
         user_email = st.text_input("Email (optional)")
-        feedback_text = st.text_area("Your feedback", height=200, placeholder="Share your thoughts, suggestions, or bugs you encountered...")
+        feedback_text = st.text_area(
+            "Your feedback",
+            height=200,
+            placeholder="Share your thoughts, suggestions, or bugs you encountered...")
         submit_btn = st.form_submit_button("Submit Feedback")
         if submit_btn:
             if feedback_text.strip():
@@ -582,12 +608,12 @@ elif selected_section == "🗣️ Feedback":
 elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
     st.markdown("### 📇 Flashcard Spaced Repetition & 🗺️ Interactive Mind Map")
     st.write("Extract key terminology for flashcard study or visualize concepts hierarchically in a dynamic mind map.")
-    
+
     if not st.session_state['textbook_passage'].strip():
         st.info("Please enter or upload a textbook passage in the first tab to use these features.")
     else:
         col_fc, col_mm = st.columns(2)
-        
+
         with col_fc:
             st.markdown("#### 📇 AI Flashcard Generator (SM-2)")
             if st.button("✨ Extract & Generate Flashcards", key="gen_fc_btn"):
@@ -599,11 +625,11 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                     st.session_state['flashcards'] = cards
                     st.session_state['current_card_index'] = 0
                     st.session_state['show_definition'] = False
-            
+
             if st.session_state['flashcards']:
                 cards = st.session_state['flashcards']
                 idx = st.session_state['current_card_index']
-                
+
                 # Boundary check
                 if idx >= len(cards):
                     st.success("🎉 You've reviewed all flashcards!")
@@ -613,9 +639,9 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                         st.rerun()
                 else:
                     card = cards[idx]
-                    
+
                     st.markdown(f"**Card {idx + 1} of {len(cards)}**")
-                    
+
                     # Modern glass card styling for the flashcard
                     card_html = f"""
                     <div class="glass-card" style="min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
@@ -629,9 +655,9 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                         <div style="font-size: 1.25em; color: #e2e8f0;">{card.definition}</div>
                         """
                     card_html += "</div>"
-                    
+
                     st.markdown(card_html, unsafe_allow_html=True)
-                    
+
                     if not st.session_state['show_definition']:
                         if st.button("👀 Reveal Definition / Flip Card", key=f"reveal_{idx}", use_container_width=True):
                             st.session_state['show_definition'] = True
@@ -683,11 +709,15 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                                     st.session_state['llm_service'].get_topic_stats()
                                 )
                                 st.rerun()
-                                
-                    st.markdown(f"*Card Stats:* Reps: `{card.repetitions}` | Interval: `{card.interval}` days | Ease Factor: `{card.ef:.2f}`")
+
+                    st.markdown(
+                        f"*Card Stats:* Reps: `{
+                            card.repetitions}` | Interval: `{
+                            card.interval}` days | Ease Factor: `{
+                            card.ef:.2f}`")
             else:
                 st.info("Click 'Extract & Generate Flashcards' to generate card decks using AI.")
-                
+
         with col_mm:
             st.markdown("#### 🗺️ Concept Mind Map (Simple List)")
             if st.button("🗺️ Generate Concept Map", key="gen_mm_btn"):
@@ -697,10 +727,10 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                         selected_model
                     )
                     st.session_state['concept_pairs'] = pairs
-            
+
             if st.session_state.get('concept_pairs'):
                 pairs = st.session_state['concept_pairs']
-                
+
                 # Group by parent
                 grouped = {}
                 for item in pairs:
@@ -709,16 +739,16 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                     if p not in grouped:
                         grouped[p] = []
                     grouped[p].append(c)
-                
+
                 # Build bullet list
                 md_list = []
                 for parent, children in grouped.items():
                     md_list.append(f"- **{parent}**")
                     for child in children:
                         md_list.append(f"  - {child}")
-                
+
                 markdown_content = "\n".join(md_list)
-                
+
                 # Format bullet list beautifully inside a card
                 st.markdown(
                     f"""
@@ -729,10 +759,10 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                     """,
                     unsafe_allow_html=True
                 )
-                
+
                 # Export options
                 json_str = json.dumps(pairs, indent=2)
-                
+
                 st.markdown("###### 💾 Export concept map:")
                 c_dl_md, c_dl_json = st.columns(2)
                 with c_dl_md:
@@ -758,19 +788,19 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
 elif selected_section == "📊 Weakness Mapping":
     st.markdown("### 📊 Topic-Level Weakness Mapping & Insights")
     st.write("Track student quiz results by concept area to target revision and remedial teaching effectively.")
-    
+
     stats = st.session_state['llm_service'].get_topic_stats()
-    
+
     if not stats:
         st.info("💡 **No quiz data available yet.** Please generate a quiz under 'Auto-Quiz Generator', answer the questions, and click 'Submit Quiz' to populate this dashboard.")
     else:
         st.markdown("#### 🔍 Student Conceptual Breakdown")
-        
+
         # Display summary counts
         total_ans = sum(s['total'] for s in stats.values())
         total_corr = sum(s['correct'] for s in stats.values())
         overall_pct = int(total_corr / total_ans * 100) if total_ans > 0 else 0
-        
+
         col_s1, col_s2, col_s3 = st.columns(3)
         with col_s1:
             st.metric("Total Answers Tracked", total_ans)
@@ -778,15 +808,15 @@ elif selected_section == "📊 Weakness Mapping":
             st.metric("Total Correct Answers", total_corr)
         with col_s3:
             st.metric("Overall Student Accuracy", f"{overall_pct}%")
-            
+
         st.markdown("---")
-        
+
         # Breakdown by Topic
         for topic, item in stats.items():
             t_total = item['total']
             t_correct = item['correct']
             t_pct = int(t_correct / t_total * 100) if t_total > 0 else 0
-            
+
             # Progress bar color logic
             if t_pct >= 80:
                 color = "green"
@@ -815,9 +845,9 @@ elif selected_section == "📊 Weakness Mapping":
             )
             # Streamlit progress bar
             st.progress(t_pct / 100)
-            
+
             st.markdown(f"*{advice}*")
-            
+
             # Action button for remediation
             if t_pct < 80:
                 if st.button(f"🌾 Generate Refresher Analogy for '{topic}'", key=f"remedial_{topic}"):
@@ -830,5 +860,5 @@ elif selected_section == "📊 Weakness Mapping":
                         )
                         st.session_state['analogies'][topic] = refresher_analogy
                         st.success(f"Analogy generated for {topic}! View it in the 'Real-World Analogy Engine' tab.")
-                        
+
             st.markdown("<br/>", unsafe_allow_html=True)

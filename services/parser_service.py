@@ -63,8 +63,7 @@ class ParserService:
         if not HAS_OCR or Image is None or pytesseract is None:
             raise ImportError(
                 "Image OCR libraries are not installed. "
-                "Please make sure 'pillow' and 'pytesseract' are installed, and Tesseract-OCR is present on your system."
-            )
+                "Please make sure 'pillow' and 'pytesseract' are installed, and Tesseract-OCR is present on your system.")
         try:
             img = Image.open(io.BytesIO(file_bytes))
             ocr_text = pytesseract.image_to_string(img)
