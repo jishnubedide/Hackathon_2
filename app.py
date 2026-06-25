@@ -452,9 +452,11 @@ elif selected_section == "📝 Auto-Quiz Generator":
                             if is_correct:
                                 st.success(f"✅ Correct! Answer: {q.correct_answer}")
                             else:
-                                st.error(
-                                    f"❌ Incorrect. Your answer: {selected_opt} | Correct Answer: {
-                                        q.correct_answer}")
+                                err_msg = (
+                                    f"❌ Incorrect. Your answer: {selected_opt} | "
+                                    f"Correct Answer: {q.correct_answer}"
+                                )
+                                st.error(err_msg)
                     elif q.question_type == "True/False":
                         selected_tf = st.radio(
                             f"Select True or False for Q{idx}:",
@@ -467,9 +469,11 @@ elif selected_section == "📝 Auto-Quiz Generator":
                             if is_correct:
                                 st.success(f"✅ Correct! Answer: {q.correct_answer}")
                             else:
-                                st.error(
-                                    f"❌ Incorrect. Your answer: {selected_tf} | Correct Answer: {
-                                        q.correct_answer}")
+                                err_msg = (
+                                    f"❌ Incorrect. Your answer: {selected_tf} | "
+                                    f"Correct Answer: {q.correct_answer}"
+                                )
+                                st.error(err_msg)
                     else:  # Fill-in-the-blank
                         ans_input = st.text_input(
                             f"Your answer for Q{idx}:",
@@ -710,11 +714,12 @@ elif selected_section == "📇 Flashcards \u0026 🗺️ Mind Map":
                                 )
                                 st.rerun()
 
-                    st.markdown(
-                        f"*Card Stats:* Reps: `{
-                            card.repetitions}` | Interval: `{
-                            card.interval}` days | Ease Factor: `{
-                            card.ef:.2f}`")
+                    stats_msg = (
+                        f"*Card Stats:* Reps: `{card.repetitions}` | "
+                        f"Interval: `{card.interval}` days | "
+                        f"Ease Factor: `{card.ef:.2f}`"
+                    )
+                    st.markdown(stats_msg)
             else:
                 st.info("Click 'Extract & Generate Flashcards' to generate card decks using AI.")
 
