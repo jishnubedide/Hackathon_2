@@ -4,6 +4,7 @@ import hashlib
 from typing import List, Tuple, Optional, Dict, Any
 import urllib.request
 import urllib.error
+import urllib.parse
 import os
 
 import ollama
@@ -91,9 +92,20 @@ class LLMService:
     def check_ollama_status(self) -> bool:
         """Verifies if the local Ollama service is reachable."""
         try:
-            url = f"{self.base_url.rstrip('/')}/api/tags"
-            with urllib.request.urlopen(url, timeout=2) as response:
-                return response.status == 200
+            parsed = urllib.parse.urlparse(self.base_url)
+            if parsed.scheme not in ("http", "https"):
+                return False
+            host = parsed.netloc or parsed.path
+            import http.client
+            if parsed.scheme == "https":
+                conn = http.client.HTTPSConnection(host, timeout=2)
+            else:
+                conn = http.client.HTTPConnection(host, timeout=2)
+            conn.request("GET", "/api/tags")
+            response = conn.getresponse()
+            status = response.status == 200
+            conn.close()
+            return status
         except Exception:
             return False
 
